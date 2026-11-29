@@ -14,7 +14,7 @@ const buttonVariants = cva(
           "bg-plum text-white hover:bg-plum-ink",
 
         outline:
-          "border-line-2 bg-card text-ink hover:bg-plum-soft hover:text-plum-ink aria-expanded:bg-plum-soft",
+          "border-line-2 bg-card text-ink hover:bg-plum-soft border hover:text-plum-ink aria-expanded:bg-plum-soft",
 
         secondary:
           "bg-plum-soft text-plum-ink hover:bg-plum-soft/80",
@@ -65,7 +65,7 @@ const buttonVariants = cva(
 
 function Button({
   className,
-  variant = "default",
+  variant = "outline",
   size = "default",
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {

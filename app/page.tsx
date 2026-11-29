@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Clock3, Medal, Users } from 'lucide-react'
 
 import Header from '@/components/Header'
@@ -90,13 +90,12 @@ export default function Timer() {
       if (!response.ok) {
         throw new Error(data.error || 'Failed to save session')
       }
-
       window.dispatchEvent(new Event('st:synced'))
     } catch (error) {
       console.error('Error saving study session:', error)
     }
   }
-
+    
   if (!user) {
     return (
       <main className="mx-auto grid min-h-[70vh] w-full max-w-7xl place-items-center px-4 py-8 text-sm text-muted-foreground">
@@ -168,7 +167,7 @@ export default function Timer() {
                 <CardTitle className="font-sans text-base font-semibold text-card-foreground">
                   Focus timer
                 </CardTitle>
-                <CardDescription >
+                <CardDescription>
                   Start a session and give one task your full attention.
                 </CardDescription>
               </CardHeader>
