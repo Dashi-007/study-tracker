@@ -164,7 +164,7 @@ export function LoginForm({
                 </Button>
               </Field>
 
-              <FieldSeparator className="*:data-[slot=field-separator-content]:bg-white">
+              <FieldSeparator className="*:data-[slot=field-separator-content]:bg-foreground text-muted-foreground">
                 Or continue with email
               </FieldSeparator>
 

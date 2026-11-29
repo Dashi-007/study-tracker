@@ -258,11 +258,11 @@ export default function Timer() {
                         <li
                           key={entry.user_id}
                           className={`flex items-center gap-3 rounded-lg px-2 py-2 text-sm ${isCurrentUser
-                              ? 'bg-plum-soft text-plum-ink'
+                              ? 'bg-secondary text-plum-ink'
                               : 'text-foreground'
                             }`}
                         >
-                          <span className="w-5 shrink-0 text-center font-mono text-xs text-[var(--s3-faint)]">
+                          <span className="w-5 shrink-0 text-center font-mono text-xs text-faint">
                             {index + 1}
                           </span>
 

@@ -104,8 +104,17 @@ function FieldLabel({
     <Label
       data-slot="field-label"
       className={cn(
-        "group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-[#6b3fd8]/30 has-data-checked:bg-[#6b3fd8]/5 has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-[#f8f7fb] has-[>[data-slot=field]]:has-[:focus-visible]:border-[#6a35ff] has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring-[#6a35ff]/50 *:data-[slot=field]:p-2.5 dark:has-data-checked:border-[#6b3fd8]/20 dark:has-data-checked:bg-[#6b3fd8]/10",
+        "group/field-label peer/field-label flex w-fit gap-2 leading-snug",
+        "group-data-[disabled=true]/field:opacity-50",
+        // checked state — orange instead of plum
+        "has-data-checked:border-[var(--orange)]/30 has-data-checked:bg-[var(--orange)]/5",
+        "dark:has-data-checked:border dark:has-data-checked:bg-muted",
+        // inner field wrapper
         "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col",
+        "has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border",
+        "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-[var(--orange-soft)]",
+        "has-[>[data-slot=field]]:has-[:focus-visible]:border has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring",
+        "*:data-[slot=field]:p-2.5",
         className
       )}
       {...props}
@@ -131,9 +140,11 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="field-description"
       className={cn(
-        "text-left text-sm leading-normal font-normal text-[#777187] group-has-data-horizontal/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
+        "text-left text-sm leading-normal font-normal text-muted-foreground",
+        "group-has-data-horizontal/field:text-balance",
+        "[[data-variant=legend]+&]:-mt-1.5",
         "last:mt-0 nth-last-2:-mt-1",
-        "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-[#5230b8]",
+        "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-[var(--orange-dark)]",
         className
       )}
       {...props}
@@ -161,7 +172,7 @@ function FieldSeparator({
       <Separator className="absolute inset-0 top-1/2" />
       {children && (
         <span
-          className="relative mx-auto block w-fit bg-[#f8f7fb] px-2 text-[#777187]"
+          className="relative mx-auto block w-fit bg-foreground px-2 text-[var(--muted)]"
           data-slot="field-separator-content"
         >
           {children}
@@ -180,21 +191,14 @@ function FieldError({
   errors?: Array<{ message?: string } | undefined>
 }) {
   const content = useMemo(() => {
-    if (children) {
-      return children
-    }
-
-    if (!errors?.length) {
-      return null
-    }
+    if (children) return children
+    if (!errors?.length) return null
 
     const uniqueErrors = [
       ...new Map(errors.map((error) => [error?.message, error])).values(),
     ]
 
-    if (uniqueErrors?.length == 1) {
-      return uniqueErrors[0]?.message
-    }
+    if (uniqueErrors.length === 1) return uniqueErrors[0]?.message
 
     return (
       <ul className="ml-4 flex list-disc flex-col gap-1">
@@ -206,9 +210,7 @@ function FieldError({
     )
   }, [children, errors])
 
-  if (!content) {
-    return null
-  }
+  if (!content) return null
 
   return (
     <div
