@@ -1,5 +1,5 @@
 'use client'
-
+import AnimatedContent from './AnimatedContent'
 import { HeatCalendar } from '@/components/charts/heat-calendar'
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -262,13 +262,13 @@ export default function DashboardAnalytics() {
     try {
       const saved = localStorage.getItem('st_daily_goal_minutes')
       if (saved) setGoalMinutes(Math.min(360, Math.max(15, Number(saved) || 60)))
-    } catch {}
+    } catch { }
     setGoalLoaded(true)
   }, [])
 
   useEffect(() => {
     if (!goalLoaded) return
-    try { localStorage.setItem('st_daily_goal_minutes', String(goalMinutes)) } catch {}
+    try { localStorage.setItem('st_daily_goal_minutes', String(goalMinutes)) } catch { }
   }, [goalMinutes, goalLoaded])
 
   const allSessions = useMemo(() =>
@@ -444,6 +444,7 @@ export default function DashboardAnalytics() {
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+
         <Header name={displayName} streak={streak} page="dash" />
 
         <section className="mb-7 mt-3 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
@@ -464,203 +465,212 @@ export default function DashboardAnalytics() {
             </Button>
           </div>
         </section>
-
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
-            {(['overview', 'sessions'] as const).map((tab) => (
-              <Button key={tab} size="sm" variant={view === tab ? 'secondary' : 'outline'} onClick={() => setView(tab)}>
-                {tab === 'overview' ? 'Overview' : 'Session history'}
-              </Button>
-            ))}
+        <AnimatedContent
+          distance={100}
+          direction="vertical"
+          duration={0.8}
+          ease="power3.out"
+          blur={0}
+          stagger={0.08}
+          threshold={0.1}
+        >
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {(['overview', 'sessions'] as const).map((tab) => (
+                <Button key={tab} size="sm" variant={view === tab ? 'secondary' : 'outline'} onClick={() => setView(tab)}>
+                  {tab === 'overview' ? 'Overview' : 'Session history'}
+                </Button>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {ranges.map((r) => (
+                <Button key={r.value} size="sm" variant={range === r.value ? 'secondary' : 'outline'} onClick={() => setRange(r.value)}>
+                  {r.label}
+                </Button>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {ranges.map((r) => (
-              <Button key={r.value} size="sm" variant={range === r.value ? 'secondary' : 'outline'} onClick={() => setRange(r.value)}>
-                {r.label}
-              </Button>
-            ))}
-          </div>
-        </div>
 
-        {view === 'overview' ? (
-          <>
-            {/* Metrics row */}
-            <section className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <Metric title="Focus time" value={hm(total)} description={range === 'all' ? 'All recorded sessions' : `Last ${range === '7d' ? '7 days' : range === '30d' ? '30 days' : '90 days'}`} icon={Clock3} change={range === 'all' ? undefined : change} />
-              <Metric title="Sessions" value={count.toLocaleString()} description={`${activeDays} active ${activeDays === 1 ? 'day' : 'days'} in this period`} icon={TimerReset} />
-              <Metric title="Average session" value={hm(avg)} description="Per completed session" icon={Activity} />
-              <Metric title="Daily average" value={hm(dailyAvg)} description="On days you studied" icon={TrendingUp} />
-            </section>
+          {view === 'overview' ? (
+            <>
+              {/* Metrics row */}
+              <section className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <Metric title="Focus time" value={hm(total)} description={range === 'all' ? 'All recorded sessions' : `Last ${range === '7d' ? '7 days' : range === '30d' ? '30 days' : '90 days'}`} icon={Clock3} change={range === 'all' ? undefined : change} />
+                <Metric title="Sessions" value={count.toLocaleString()} description={`${activeDays} active ${activeDays === 1 ? 'day' : 'days'} in this period`} icon={TimerReset} />
+                <Metric title="Average session" value={hm(avg)} description="Per completed session" icon={Activity} />
+                <Metric title="Daily average" value={hm(dailyAvg)} description="On days you studied" icon={TrendingUp} />
+              </section>
 
-            {/* Focus activity (AreaChart) + Today's goal (RadialBar) */}
-            <section className="mb-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(300px,.85fr)]">
-              <Card className="border-border shadow-sm">
-                <CardHeader className="flex flex-row items-start justify-between gap-4">
-                  <div>
-                    <CardTitle className="text-base tracking-tight">Focus activity</CardTitle>
-                    <CardDescription className="mt-1">Study time across your selected period</CardDescription>
-                  </div>
-                  <span className="rounded-lg bg-secondary p-2 text-primary"><BarChart3 size={17} /></span>
-                </CardHeader>
-                <CardContent>
-                  <div className="mb-1 flex items-baseline gap-2">
-                    <strong className="text-2xl tracking-[-.05em]">{hm(total)}</strong>
-                    <span className="text-xs text-muted-foreground">total focus</span>
-                  </div>
-                  <ActivityChart points={chartPoints} />
-                  <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span>{range === 'all' ? 'Monthly · last 12 months' : range === '90d' ? 'Weekly · last 90 days' : `Daily · last ${range === '7d' ? 'week' : 'month'}`}</span>
-                    <span>{count} sessions</span>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="border-border shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-base tracking-tight">Today's goal</CardTitle>
-                  <CardDescription>Set a daily target and build a consistent routine</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <GoalRadial percent={goalPercent} />
-                  <div className="mt-1 text-center">
-                    <p className="text-sm font-semibold">{hm(todayTotal)} <span className="text-xs font-normal text-muted-foreground">of {hm(goalSec)}</span></p>
-                    <p className="mt-1 text-xs font-semibold text-primary">
-                      {goalPercent >= 100 ? 'Goal completed today!' : `${hm(Math.max(0, goalSec - todayTotal))} left`}
-                    </p>
-                  </div>
-                  <div className="mt-4 border-t border-border pt-4">
-                    <div className="mb-2 flex items-center justify-between text-xs">
-                      <label htmlFor="goal-minutes" className="font-semibold">Daily goal</label>
-                      <span className="text-muted-foreground">{goalMinutes} min</span>
+              {/* Focus activity (AreaChart) + Today's goal (RadialBar) */}
+              <section className="mb-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(300px,.85fr)]">
+                <Card className="border-border shadow-sm">
+                  <CardHeader className="flex flex-row items-start justify-between gap-4">
+                    <div>
+                      <CardTitle className="text-base tracking-tight">Focus activity</CardTitle>
+                      <CardDescription className="mt-1">Study time across your selected period</CardDescription>
                     </div>
-                    <input id="goal-minutes" type="range" min={15} max={360} step={15} value={goalMinutes} onChange={(e) => setGoalMinutes(Number(e.target.value))} className="w-full accent-primary" />
-                    <div className="mt-1 flex justify-between text-[10px] text-muted-foreground"><span>15 min</span><span>6 hours</span></div>
-                  </div>
-                </CardContent>
-              </Card>
-            </section>
+                    <span className="rounded-lg bg-secondary p-2 text-primary"><BarChart3 size={17} /></span>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="mb-1 flex items-baseline gap-2">
+                      <strong className="text-2xl tracking-[-.05em]">{hm(total)}</strong>
+                      <span className="text-xs text-muted-foreground">total focus</span>
+                    </div>
+                    <ActivityChart points={chartPoints} />
+                    <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
+                      <span>{range === 'all' ? 'Monthly · last 12 months' : range === '90d' ? 'Weekly · last 90 days' : `Daily · last ${range === '7d' ? 'week' : 'month'}`}</span>
+                      <span>{count} sessions</span>
+                    </div>
+                  </CardContent>
+                </Card>
 
-            {/* Consistency map + When you study (Radar) */}
-            <section className="mb-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">
-              <Card className="border-border shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-base tracking-tight">Consistency map</CardTitle>
-                  <CardDescription>Your last 12 weeks of study activity</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="overflow-x-auto pb-1">
-                    <HeatCalendar unit="min" weeks={heatWeeks} maxCount={heatCalendar.maxCount} values={heatCalendar.values} endDate={heatCalendar.endDate} color="var(--primary)" className="mx-auto" />
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="border-border shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-base tracking-tight">When you study</CardTitle>
-                  <CardDescription>Focus time by time of day</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <HourRadar items={hourData} />
-                </CardContent>
-              </Card>
-            </section>
-
-            {/* Best study days (horizontal Bar) + Personal records + Leaderboard */}
-            <section className="mb-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
-              <Card className="border-border shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-base tracking-tight">Best study days</CardTitle>
-                  <CardDescription>Focus time by weekday</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <WeekdayBars items={weekdayData} />
-                </CardContent>
-              </Card>
-
-              <Card className="border-border shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-base tracking-tight">Personal records</CardTitle>
-                  <CardDescription>Your strongest study moments</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {[
-                    { icon: Trophy, label: 'Longest session', value: longest ? hm(duration(longest)) : '—', sub: null, bg: 'bg-secondary', fg: 'text-primary' },
-                    { icon: CalendarDays, label: 'Best day in period', value: bestDay ? hm(bestDay[1]) : '—', sub: bestDay ? dateLabel(new Date(bestDay[0]), { dateStyle: 'medium' }) : 'No sessions yet', bg: 'bg-amber-500/10', fg: 'text-amber-600 dark:text-amber-400' },
-                    { icon: Flame, label: 'Current streak', value: `${streak} days`, sub: null, bg: 'bg-green-500/10', fg: 'text-green-600 dark:text-green-400' },
-                  ].map(({ icon: Icon, label, value, sub, bg, fg }) => (
-                    <div key={label} className="flex items-center gap-3 rounded-xl bg-muted p-3">
-                      <span className={`grid size-9 place-items-center rounded-lg ${bg} ${fg}`}><Icon size={17} /></span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs text-muted-foreground">{label}</p>
-                        <strong className="text-lg">{value}</strong>
-                        {sub && <p className="truncate text-[11px] text-muted-foreground">{sub}</p>}
+                <Card className="border-border shadow-sm">
+                  <CardHeader>
+                    <CardTitle className="text-base tracking-tight">Today's goal</CardTitle>
+                    <CardDescription>Set a daily target and build a consistent routine</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <GoalRadial percent={goalPercent} />
+                    <div className="mt-1 text-center">
+                      <p className="text-sm font-semibold">{hm(todayTotal)} <span className="text-xs font-normal text-muted-foreground">of {hm(goalSec)}</span></p>
+                      <p className="mt-1 text-xs font-semibold text-primary">
+                        {goalPercent >= 100 ? 'Goal completed today!' : `${hm(Math.max(0, goalSec - todayTotal))} left`}
+                      </p>
+                    </div>
+                    <div className="mt-4 border-t border-border pt-4">
+                      <div className="mb-2 flex items-center justify-between text-xs">
+                        <label htmlFor="goal-minutes" className="font-semibold">Daily goal</label>
+                        <span className="text-muted-foreground">{goalMinutes} min</span>
                       </div>
+                      <input id="goal-minutes" type="range" min={15} max={360} step={15} value={goalMinutes} onChange={(e) => setGoalMinutes(Number(e.target.value))} className="w-full accent-primary" />
+                      <div className="mt-1 flex justify-between text-[10px] text-muted-foreground"><span>15 min</span><span>6 hours</span></div>
                     </div>
-                  ))}
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              </section>
 
-              <Card className="border-border shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-base tracking-tight">Weekly leaderboard</CardTitle>
-                  <CardDescription>Study time with your community</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {leaderboardEntries.length ? (
-                    <LeaderboardBars entries={leaderboardEntries} userId={user.id} myRank={myRank} />
-                  ) : (
-                    <div className="rounded-xl border border-dashed p-4 text-xs leading-relaxed text-muted-foreground">
-                      Leaderboard will appear when weekly study activity is available.
+              {/* Consistency map + When you study (Radar) */}
+              <section className="mb-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">
+                <Card className="border-border shadow-sm">
+                  <CardHeader>
+                    <CardTitle className="text-base tracking-tight">Consistency map</CardTitle>
+                    <CardDescription>Your last 12 weeks of study activity</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="overflow-x-auto pb-1">
+                      <HeatCalendar unit="min" weeks={heatWeeks} maxCount={heatCalendar.maxCount} values={heatCalendar.values} endDate={heatCalendar.endDate} color="var(--primary)" className="mx-auto" />
                     </div>
-                  )}
-                </CardContent>
-              </Card>
-            </section>
-          </>
-        ) : (
-          <Card className="mb-4 border-border shadow-sm">
-            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <CardTitle className="text-base tracking-tight">Session history</CardTitle>
-                <CardDescription className="mt-1">Review completed focus sessions</CardDescription>
-              </div>
-              <div className="relative w-full sm:max-w-xs">
-                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by session date…" className="pl-9 text-xs" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <Table className="min-w-[540px]">
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Date</TableHead>
-                      <TableHead>Start time</TableHead>
-                      <TableHead className="text-right">Duration</TableHead>
-                      <TableHead className="text-right">End time</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {sessionRows.map((s) => {
-                      const from = new Date(s.started_at)
-                      const to = s.ended_at ? new Date(s.ended_at) : new Date(from.getTime() + duration(s) * 1000)
-                      return (
-                        <TableRow key={s.id}>
-                          <TableCell className="text-xs font-medium">{dateLabel(from, { dateStyle: 'medium' })}</TableCell>
-                          <TableCell className="text-xs text-muted-foreground">{dateLabel(from, { hour: 'numeric', minute: '2-digit' })}</TableCell>
-                          <TableCell className="text-right text-xs font-semibold tabular-nums">{hm(duration(s))}</TableCell>
-                          <TableCell className="text-right text-xs text-muted-foreground">{dateLabel(to, { hour: 'numeric', minute: '2-digit' })}</TableCell>
-                        </TableRow>
-                      )
-                    })}
-                  </TableBody>
-                </Table>
-                {!sessionRows.length && <div className="py-12 text-center text-sm text-muted-foreground">No sessions match this range and search.</div>}
-                {selected.length > sessionRows.length && <p className="mt-4 text-center text-xs text-muted-foreground">Showing {sessionRows.length} of {selected.length} sessions.</p>}
-              </div>
-            </CardContent>
-          </Card>
-        )}
+                  </CardContent>
+                </Card>
+
+                <Card className="border-border shadow-sm">
+                  <CardHeader>
+                    <CardTitle className="text-base tracking-tight">When you study</CardTitle>
+                    <CardDescription>Focus time by time of day</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <HourRadar items={hourData} />
+                  </CardContent>
+                </Card>
+              </section>
+
+              {/* Best study days (horizontal Bar) + Personal records + Leaderboard */}
+              <section className="mb-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
+                <Card className="border-border shadow-sm">
+                  <CardHeader>
+                    <CardTitle className="text-base tracking-tight">Best study days</CardTitle>
+                    <CardDescription>Focus time by weekday</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <WeekdayBars items={weekdayData} />
+                  </CardContent>
+                </Card>
+
+                <Card className="border-border shadow-sm">
+                  <CardHeader>
+                    <CardTitle className="text-base tracking-tight">Personal records</CardTitle>
+                    <CardDescription>Your strongest study moments</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {[
+                      { icon: Trophy, label: 'Longest session', value: longest ? hm(duration(longest)) : '—', sub: null, bg: 'bg-secondary', fg: 'text-primary' },
+                      { icon: CalendarDays, label: 'Best day in period', value: bestDay ? hm(bestDay[1]) : '—', sub: bestDay ? dateLabel(new Date(bestDay[0]), { dateStyle: 'medium' }) : 'No sessions yet', bg: 'bg-amber-500/10', fg: 'text-amber-600 dark:text-amber-400' },
+                      { icon: Flame, label: 'Current streak', value: `${streak} days`, sub: null, bg: 'bg-green-500/10', fg: 'text-green-600 dark:text-green-400' },
+                    ].map(({ icon: Icon, label, value, sub, bg, fg }) => (
+                      <div key={label} className="flex items-center gap-3 rounded-xl bg-muted p-3">
+                        <span className={`grid size-9 place-items-center rounded-lg ${bg} ${fg}`}><Icon size={17} /></span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs text-muted-foreground">{label}</p>
+                          <strong className="text-lg">{value}</strong>
+                          {sub && <p className="truncate text-[11px] text-muted-foreground">{sub}</p>}
+                        </div>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+
+                <Card className="border-border shadow-sm">
+                  <CardHeader>
+                    <CardTitle className="text-base tracking-tight">Weekly leaderboard</CardTitle>
+                    <CardDescription>Study time with your community</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {leaderboardEntries.length ? (
+                      <LeaderboardBars entries={leaderboardEntries} userId={user.id} myRank={myRank} />
+                    ) : (
+                      <div className="rounded-xl border border-dashed p-4 text-xs leading-relaxed text-muted-foreground">
+                        Leaderboard will appear when weekly study activity is available.
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </section>
+            </>
+          ) : (
+            <Card className="mb-4 border-border shadow-sm">
+              <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <CardTitle className="text-base tracking-tight">Session history</CardTitle>
+                  <CardDescription className="mt-1">Review completed focus sessions</CardDescription>
+                </div>
+                <div className="relative w-full sm:max-w-xs">
+                  <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                  <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by session date…" className="pl-9 text-xs" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <Table className="min-w-[540px]">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Start time</TableHead>
+                        <TableHead className="text-right">Duration</TableHead>
+                        <TableHead className="text-right">End time</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {sessionRows.map((s) => {
+                        const from = new Date(s.started_at)
+                        const to = s.ended_at ? new Date(s.ended_at) : new Date(from.getTime() + duration(s) * 1000)
+                        return (
+                          <TableRow key={s.id}>
+                            <TableCell className="text-xs font-medium">{dateLabel(from, { dateStyle: 'medium' })}</TableCell>
+                            <TableCell className="text-xs text-muted-foreground">{dateLabel(from, { hour: 'numeric', minute: '2-digit' })}</TableCell>
+                            <TableCell className="text-right text-xs font-semibold tabular-nums">{hm(duration(s))}</TableCell>
+                            <TableCell className="text-right text-xs text-muted-foreground">{dateLabel(to, { hour: 'numeric', minute: '2-digit' })}</TableCell>
+                          </TableRow>
+                        )
+                      })}
+                    </TableBody>
+                  </Table>
+                  {!sessionRows.length && <div className="py-12 text-center text-sm text-muted-foreground">No sessions match this range and search.</div>}
+                  {selected.length > sessionRows.length && <p className="mt-4 text-center text-xs text-muted-foreground">Showing {sessionRows.length} of {selected.length} sessions.</p>}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </AnimatedContent>
 
         <footer className="mt-6 flex flex-col justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center">
           <span className="inline-flex items-center gap-1.5"><CalendarRange size={13} />Analytics from your saved study sessions</span>

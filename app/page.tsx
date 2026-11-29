@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react'
 import { Clock3, Users } from 'lucide-react'
-
+import SplitFlapText from '@/components/ui/SplitFlapText'
 import Header from '@/components/Header'
 import DashboardTimer from '@/components/dashboard-timer'
 import { useStudyData } from '@/lib/useStudyData'
@@ -162,9 +162,25 @@ export default function Timer() {
               Focus workspace
             </p>
 
-            <h1 className="font-sans text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Make time count.
-            </h1>
+            <h1 className="font-sans flex flex-row text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+              Make time&nbsp;<span className='text-secondary-foreground'>
+
+<SplitFlapText
+  texts={['count.','mount.', 'matter.']}
+  effect="slide"
+  direction="up"
+  staggerFrom="last"
+  staggerDuration={0.025}
+  splitLevelClassName="overflow-hidden"
+  rotationInterval={2000}
+  splitBy="characters"
+  blur={0}
+  auto
+  loop
+  pauseOnHover={false}/>
+              </span>
+
+    </h1>
 
             <p className="mt-2 max-w-lg text-sm text-muted-foreground">
               A calm place to focus, track your sessions,
