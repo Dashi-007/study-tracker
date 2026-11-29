@@ -1,8 +1,8 @@
 
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import { Clock3, Medal, Users } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Clock3, Users } from 'lucide-react'
 
 import Header from '@/components/Header'
 import DashboardTimer from '@/components/dashboard-timer'
@@ -24,18 +24,34 @@ type SessionRowProps = {
   session: StudySession
 }
 
+function sessionDurationLabel(value: number) {
+  const seconds = Math.max(
+    0,
+    Math.floor(Number(value) || 0)
+  )
+
+  if (seconds < 60) {
+    return `${seconds}s`
+  }
+
+  return hm(seconds)
+}
+
 function SessionRow({ session }: SessionRowProps) {
   return (
     <li className="flex items-center justify-between gap-3 border-t border-border py-3 text-sm">
       <span className="text-muted-foreground">
-        {new Date(session.started_at).toLocaleTimeString([], {
-          hour: 'numeric',
-          minute: '2-digit',
-        })}
+        {new Date(session.started_at).toLocaleTimeString(
+          [],
+          {
+            hour: 'numeric',
+            minute: '2-digit',
+          }
+        )}
       </span>
 
       <span className="font-semibold tabular-nums text-foreground">
-        {hm(session.duration_sec)}
+        {sessionDurationLabel(session.duration_sec)}
       </span>
     </li>
   )
@@ -50,7 +66,7 @@ export default function Timer() {
     loading,
   } = useStudyData()
 
-  const [userName, setUserName] = useState<string | undefined>()
+  const [userName, setUserName] = useState<string>()
 
   const entries = leaderboard?.entries ?? []
   const current = leaderboard?.current
@@ -70,7 +86,10 @@ export default function Timer() {
   async function saveSession(sec: number) {
     const durationSec = Math.floor(Number(sec))
 
-    if (!Number.isFinite(durationSec) || durationSec <= 0) {
+    if (
+      !Number.isFinite(durationSec) ||
+      durationSec <= 0
+    ) {
       return
     }
 
@@ -88,14 +107,21 @@ export default function Timer() {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to save session')
+        throw new Error(
+          data.error || 'Failed to save session'
+        )
       }
+
+      // Refresh dashboard data after saving.
       window.dispatchEvent(new Event('st:synced'))
     } catch (error) {
-      console.error('Error saving study session:', error)
+      console.error(
+        'Error saving study session:',
+        error
+      )
     }
   }
-    
+
   if (!user) {
     return (
       <main className="mx-auto grid min-h-[70vh] w-full max-w-7xl place-items-center px-4 py-8 text-sm text-muted-foreground">
@@ -106,12 +132,14 @@ export default function Timer() {
     )
   }
 
+  // Use the browser's local date for today's session list.
   const today = new Date().toDateString()
 
   const todaySessions = sessions
     .filter(
       (session) =>
-        new Date(session.started_at).toDateString() === today
+        new Date(session.started_at).toDateString() ===
+        today
     )
     .sort(
       (a, b) =>
@@ -128,10 +156,9 @@ export default function Timer() {
           page="home"
         />
 
-        {/* Page heading */}
         <section className="mb-8 mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[var(--s3-faint)]">
+            <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-(--s3-faint)">
               Focus workspace
             </p>
 
@@ -140,8 +167,8 @@ export default function Timer() {
             </h1>
 
             <p className="mt-2 max-w-lg text-sm text-muted-foreground">
-              A calm place to focus, track your sessions, and build
-              consistency.
+              A calm place to focus, track your sessions,
+              and build consistency.
             </p>
           </div>
 
@@ -154,21 +181,25 @@ export default function Timer() {
               </p>
 
               <p className="text-lg font-semibold tabular-nums text-foreground">
-                {stats ? hm(stats.todaySec) : '—'}
+                {stats
+                  ? sessionDurationLabel(stats.todaySec)
+                  : '—'}
               </p>
             </div>
           </div>
         </section>
 
-        <div className="grid   gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(300px,.85fr)]">
-          <div className='grid'>
-            <Card className="">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(300px,.85fr)]">
+          <div className="grid">
+            <Card>
               <CardHeader className="gap-1 text-center">
                 <CardTitle className="font-sans text-base font-semibold text-card-foreground">
                   Focus timer
                 </CardTitle>
+
                 <CardDescription>
-                  Start a session and give one task your full attention.
+                  Start a session and give one task your
+                  full attention.
                 </CardDescription>
               </CardHeader>
 
@@ -177,16 +208,15 @@ export default function Timer() {
                   <DashboardTimer onStop={saveSession} />
 
                   <p className="max-w-md text-center text-xs leading-relaxed text-[var(--s3-faint)]">
-                    Your completed focus sessions are saved to your study
-                    history and analytics.
+                    Your completed focus sessions are
+                    saved to your study history and
+                    analytics.
                   </p>
                 </div>
               </CardContent>
             </Card>
-
           </div>
 
-          {/* Right column */}
           <div className="grid gap-4">
             <Card className="border-border bg-card">
               <CardHeader className="flex flex-row items-start justify-between space-y-0">
@@ -201,16 +231,25 @@ export default function Timer() {
                 <div className="mb-4 grid grid-cols-2 gap-3">
                   <div className="rounded-lg bg-muted p-3">
                     <p className="text-2xl font-semibold tabular-nums text-foreground">
-                      {loading ? '—' : todaySessions.length}
+                      {loading
+                        ? '—'
+                        : todaySessions.length}
                     </p>
+
                     <p className="mt-1 text-xs text-muted-foreground">
                       sessions
                     </p>
                   </div>
+
                   <div className="rounded-lg bg-muted p-3">
                     <p className="text-2xl font-semibold tabular-nums text-foreground">
-                      {stats ? hm(stats.todaySec) : '—'}
+                      {stats
+                        ? sessionDurationLabel(
+                            stats.todaySec
+                          )
+                        : '—'}
                     </p>
+
                     <p className="mt-1 text-xs text-muted-foreground">
                       study time
                     </p>
@@ -218,12 +257,12 @@ export default function Timer() {
                 </div>
 
                 {loading ? (
-                  <p className="py-4 text-sm text-(--s3-faint)">
+                  <p className="py-4 text-sm text-muted-foreground">
                     Loading sessions…
                   </p>
                 ) : todaySessions.length > 0 ? (
-                  <ul>
-                    {todaySessions.slice(0, 5).map((session) => (
+                  <ul className="max-h-80 overflow-y-auto pr-2">
+                    {todaySessions.map((session) => (
                       <SessionRow
                         key={session.id}
                         session={session}
@@ -232,7 +271,8 @@ export default function Timer() {
                   </ul>
                 ) : (
                   <div className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-                    Your first completed session will appear here.
+                    Your first completed session will
+                    appear here.
                   </div>
                 )}
               </CardContent>
@@ -250,41 +290,46 @@ export default function Timer() {
               <CardContent>
                 {entries.length > 0 ? (
                   <ol className="space-y-1">
-                    {entries.slice(0, 5).map((entry, index) => {
-                      const isCurrentUser =
-                        entry.user_id === user.id
+                    {entries.slice(0, 5).map(
+                      (entry, index) => {
+                        const isCurrentUser =
+                          entry.user_id === user.id
 
-                      return (
-                        <li
-                          key={entry.user_id}
-                          className={`flex items-center gap-3 rounded-lg px-2 py-2 text-sm ${isCurrentUser
-                              ? 'bg-secondary text-plum-ink'
-                              : 'text-foreground'
+                        return (
+                          <li
+                            key={entry.user_id}
+                            className={`flex items-center gap-3 rounded-lg px-2 py-2 text-sm ${
+                              isCurrentUser
+                                ? 'bg-secondary text-plum-ink'
+                                : 'text-foreground'
                             }`}
-                        >
-                          <span className="w-5 shrink-0 text-center font-mono text-xs text-faint">
-                            {index + 1}
-                          </span>
+                          >
+                            <span className="w-5 shrink-0 text-center font-mono text-xs text-faint">
+                              {index + 1}
+                            </span>
 
-                          <span className="min-w-0 flex-1 truncate font-medium">
-                            {entry.name}
-                            {isCurrentUser ? ' · you' : ''}
-                          </span>
+                            <span className="min-w-0 flex-1 truncate font-medium">
+                              {entry.name}
+                              {isCurrentUser
+                                ? ' · you'
+                                : ''}
+                            </span>
 
-                          <strong className="shrink-0 tabular-nums">
-                            {hm(entry.total_sec)}
-                          </strong>
-                        </li>
-                      )
-                    })}
+                            <strong className="shrink-0 tabular-nums">
+                              {hm(entry.total_sec)}
+                            </strong>
+                          </li>
+                        )
+                      }
+                    )}
                   </ol>
                 ) : (
                   <div className="flex items-start gap-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
                     <Users className="mt-0.5 size-4 shrink-0 text-plum" />
 
                     <span>
-                      Leaderboard data will appear as users complete
-                      sessions.
+                      Leaderboard data will appear as
+                      users complete sessions.
                     </span>
                   </div>
                 )}
